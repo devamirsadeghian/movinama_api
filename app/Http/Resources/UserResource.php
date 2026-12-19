@@ -4,6 +4,8 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
+
 
 class UserResource extends JsonResource
 {
@@ -17,9 +19,14 @@ class UserResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
+            'username' => $this->username,
             'mobile' => $this->mobile,
-            'phone' => $this->phone,
-            'addresses' => AddressResource::collection($this->addresses)->first(),
+            'email' => $this->email,
+            'photo' => $this->photo
+                ? \Illuminate\Support\Facades\Storage::disk('public')->url($this->photo)
+                : null,
+            'email_verified_at' => $this->email_verified_at,
+            'created_at' => $this->created_at,
         ];
     }
 }

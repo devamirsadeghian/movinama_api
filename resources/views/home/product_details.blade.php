@@ -44,23 +44,33 @@
                         {{ $product->title_en }}
                     </p>
                     <hr>
-                    <div class="mb-3">
-                        @if($product->count != 0)
-                            <span class="badge bg-success">
-                            موجود در انبار
-                            </span>
-                        @else
-                            <span class="badge bg-danger">
-                            ناموجود
-                            </span>
-                        @endif
 
-                        <span class="text-muted mx-1">
-                            کد کالا :
-                        {{ $product->id }}
+                    <div class="mb-3 d-flex justify-content-between align-items-center flex-wrap">
+
+                        {{-- سمت راست: تعداد بازدید --}}
+                        <span class="text-muted">
+                            <i class="fas fa-eye"></i>
+                            {{ number_format($views) }} بازدید
                         </span>
-                    </div>
 
+                        {{-- سمت چپ: موجودی و کد کالا --}}
+                        <div class="d-flex align-items-center gap-2">
+
+                            @if($product->count > 0)
+                                <span class="badge bg-success p-2">
+                                {{ $product->count }} عدد موجود در انبار
+                            </span>
+                            @else
+                                <span class="badge bg-danger p-2">
+                                    ناموجود
+                                </span>
+                            @endif
+
+                            <span class="text-muted mx-1">
+            کد کالا:                     {{ $product->id }}
+                            </span>
+                        </div>
+                    </div>
 
                     @if($product->discount)
                         <div>
@@ -125,6 +135,8 @@
                             name="count"
                             type="text"
                             value="1"
+                            min="1"
+                            max="{{ $product->count }}"
                             readonly>
                         <button class="qty-btn" id="minus" type="button">
                             -
@@ -132,9 +144,19 @@
                     </div>
 
                     <div class="mt-4">
-                        <button class="btn add-cart-btn" name="submit" type="submit">
-                            🛒 افزودن به سبد خرید
-                        </button>
+                        @if($product->count > 0)
+
+                            <button class="btn add-cart-btn" name="submit" type="submit">
+                                🛒 افزودن به سبد خرید
+                            </button>
+
+                        @else
+
+                            <button class="btn add-cart-btn" type="button" disabled>
+                                محصول ناموجود است
+                            </button>
+
+                        @endif
                     </div>
 
                     </form>
@@ -146,11 +168,8 @@
         {{--                        comment--}}
 
         <hr class="container ">
-
         <div class="container mb-5">
-
             <div class="review-box">
-
                 <h4 class="my-5 text-center">
                     نظرات کاربران
                 </h4>
@@ -308,19 +327,9 @@
                             </form>
 
                         @endif
-
                     </div>
 
-
-
-
-
-
                 @empty
-{{--                    <div class="text-center text-muted py-4">--}}
-{{--                        هنوز نظری برای این محصول ثبت نشده است.--}}
-{{--                    </div>--}}
-
                     <div class="text-center text-muted">
                         نظری ثبت نشده است.
                     </div>
@@ -825,9 +834,17 @@
         const minus = document.getElementById("minus");
         const qty = document.getElementById("qty");
 
+        const maxStock = parseInt(qty.max);
+        const minCount = parseInt(qty.min);
+
         plus.addEventListener("click",function(e){
             e.preventDefault();
-            qty.value = parseInt(qty.value)+1;
+
+            let currentCount = parseInt(qty.value);
+
+            if (currentCount < maxStock) {
+                qty.value = currentCount + 1;
+            }
         });
 
 

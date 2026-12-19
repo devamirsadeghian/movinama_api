@@ -145,12 +145,6 @@ php artisan key:generate
 
 ---
 
-# 📸 Screenshots
-
-Add screenshots or GIFs demonstrating the application's key features.
-
----
-
 # 📄 License
 
 This project is intended for educational and portfolio purposes.

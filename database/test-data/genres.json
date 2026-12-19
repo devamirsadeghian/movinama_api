@@ -1,0 +1,9 @@
+INSERT INTO `genres`
+(`name_fa`, `name_en`, `slug`, `description`, `image`, `is_active`, `sort_order`, `created_at`, `updated_at`)
+VALUES
+('علمی تخیلی', 'Science Fiction', 'science-fiction', 'فیلم‌های علمی تخیلی', NULL, 1, 1, NOW(), NOW()),
+('درام', 'Drama', 'drama', 'فیلم‌های درام', NULL, 1, 2, NOW(), NOW()),
+('اکشن', 'Action', 'action', 'فیلم‌های اکشن', NULL, 1, 3, NOW(), NOW()),
+('جنایی', 'Crime', 'crime', 'فیلم‌های جنایی', NULL, 1, 4, NOW(), NOW()),
+('هیجان انگیز', 'Thriller', 'thriller', 'فیلم‌های هیجان انگیز', NULL, 1, 5, NOW(), NOW()),
+('ماجراجویی', 'Adventure', 'adventure', 'فیلم‌های ماجراجویی', NULL, 1, 6, NOW(), NOW());

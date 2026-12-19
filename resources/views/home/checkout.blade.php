@@ -18,15 +18,13 @@
                     <div class="glass-card my-5 mr-5 p-4">
 
                         <div class="p-3 mb-4 text-right">
-
                             <h3 class="mb-2 text-right">
-                                💳 تسویه حساب
+                                🛍️ نهایی‌کردن سفارش
                             </h3>
 
                             <p class="text-white text-right">
-                                اطلاعات سفارش خود را بررسی و پرداخت را انجام دهید.
+                                سبد خریدت رو بررسی کن و با خیال راحت سفارشت رو ثبت کن.
                             </p>
-
                         </div>
 
                         @foreach($items as $item)
@@ -160,6 +158,7 @@
                             </strong>
                         </div>
 
+                        {{-- صفحه پرداخت باید کامل پیدا بشه --}}
                         <form method="POST">
                             @csrf
                             <button class="btn btn-main w-100">

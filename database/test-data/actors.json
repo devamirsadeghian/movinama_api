@@ -1,0 +1,14 @@
+INSERT INTO actors (name, created_at, updated_at)
+VALUES
+('Matthew McConaughey', NOW(), NOW()),
+('Anne Hathaway', NOW(), NOW()),
+('Tim Robbins', NOW(), NOW()),
+('Morgan Freeman', NOW(), NOW()),
+('Leonardo DiCaprio', NOW(), NOW()),
+('Joseph Gordon-Levitt', NOW(), NOW()),
+('Christian Bale', NOW(), NOW()),
+('Heath Ledger', NOW(), NOW()),
+('Song Kang-ho', NOW(), NOW()),
+('Choi Woo-shik', NOW(), NOW()),
+('Tom Hanks', NOW(), NOW()),
+('Russell Crowe', NOW(), NOW());

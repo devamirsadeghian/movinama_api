@@ -1,0 +1,31 @@
+INSERT INTO directors (name, created_at, updated_at)
+VALUES
+('Christopher Nolan', NOW(), NOW()),
+('Frank Darabont', NOW(), NOW()),
+('Bong Joon-ho', NOW(), NOW()),
+('Frank Darabont', NOW(), NOW()),
+('Lana Wachowski', NOW(), NOW()),
+('Fernando Meirelles', NOW(), NOW()),
+('David Fincher', NOW(), NOW()),
+('Robert Zemeckis', NOW(), NOW()),
+('Ridley Scott', NOW(), NOW()),
+('Roberto Benigni', NOW(), NOW());
+
+// ----------
+
+UPDATE movies
+SET director_id = CASE id
+WHEN 1 THEN 1
+WHEN 2 THEN 2
+WHEN 3 THEN 1
+WHEN 4 THEN 1
+WHEN 5 THEN 3
+WHEN 6 THEN 2
+WHEN 7 THEN 4
+WHEN 8 THEN 5
+WHEN 9 THEN 6
+WHEN 10 THEN 7
+WHEN 11 THEN 8
+WHEN 12 THEN 9
+END
+WHERE id BETWEEN 1 AND 12;

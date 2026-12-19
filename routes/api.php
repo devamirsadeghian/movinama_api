@@ -1,53 +1,95 @@
 <?php
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-/*
-|--------------------------------------------------------------------------
-| API Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register API routes for your application. These
-| routes are loaded by the RouteServiceProvider and all of them will
-| be assigned to the "api" middleware group. Make something great!
-|
-*/
+use App\Http\Controllers\Api\V1\AuthApiController;
+use App\Http\Controllers\Api\V1\MovieController;
+//use App\Http\Controllers\Api\V1\WatchHistoryController;
+use App\Http\Controllers\Api\V1\HomeController;
+use App\Http\Controllers\Api\V1\GenreController;
+use App\Http\Controllers\Api\V1\DirectorController;
+use App\Http\Controllers\Api\V1\ActorController;
+use App\Http\Controllers\Api\V1\RatingController;
+use App\Http\Controllers\Api\V1\CommentController;
+use App\Http\Controllers\Api\V1\WatchHistoryController;
+use App\Http\Controllers\Api\V1\WatchlistController;
+use App\Http\Controllers\Api\V1\PlaybackController;
+use App\Http\Controllers\Api\V1\ReportController;
+use App\Http\Controllers\Api\V1\SliderController;
+use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\Admin\AdminMovieController;
 
-// Base_url = http://127.0.0.1:8000/api/v1/...
+Route::prefix('v1')->group(function () {
+
+    // Public routes
+    Route::post('/login', [AuthApiController::class, 'login'])->middleware('throttle:login');
+    Route::post('/register', [AuthApiController::class, 'register']);
+
+    Route::get('/movies', [MovieController::class, 'index']);
+    Route::get('/movies/{slug}', [MovieController::class, 'show']);
+
+    Route::get('/home', [HomeController::class, 'index']);
+    Route::get('/genres', [GenreController::class, 'index']);
+    Route::get('/genres/{slug}/movies', [GenreController::class, 'movies']);
+    Route::get('/directors', [DirectorController::class, 'index']);
+
+    Route::get('/directors/{id}', [DirectorController::class, 'show'])->whereNumber('id');
+    Route::get('/directors/{id}/movies', [DirectorController::class, 'movies'])->whereNumber('id');
 
 
-Route::prefix('/v1')->group(function (){
-    Route::post('register',[\App\Http\Controllers\Api\V1\UserApiController::class,'register']);
+    Route::get('/actors', [ActorController::class, 'index']);
+    Route::get('/actors/{id}', [ActorController::class, 'show'])->whereNumber('id');
+    Route::get('/actors/{id}/movies', [ActorController::class, 'movies'])->whereNumber('id');
 
-    Route::post('send_sms',[\App\Http\Controllers\Api\V1\AuthApiController::class,'send_sms']);
-    Route::post('verify_sms',[\App\Http\Controllers\Api\V1\AuthApiController::class,'verify_sms']);
 
-    Route::get('/home',[\App\Http\Controllers\Api\V1\HomeApiController::class,'home']);
+    Route::get('/movies/{movieId}/ratings', [RatingController::class, 'index'])->whereNumber('movieId');
 
-    Route::get('/most_sold_products',[\App\Http\Controllers\Api\V1\ProductsApiController::class,'most_sold_products']);
-    Route::get('/most_viewed_products',[\App\Http\Controllers\Api\V1\ProductsApiController::class,'most_viewed_products']);
-    Route::get('/newest_products',[\App\Http\Controllers\Api\V1\ProductsApiController::class,'newest_products']);
-    Route::get('/cheapest_products',[\App\Http\Controllers\Api\V1\ProductsApiController::class,'cheapest_products']);
-    Route::get('/most_expensive_products',[\App\Http\Controllers\Api\V1\ProductsApiController::class,'most_expensive_products']);
-    Route::get('/biggest_discount',[\App\Http\Controllers\Api\V1\ProductsApiController::class,'biggest_discount']);
+    Route::get('/movies/{movieId}/comments', [CommentController::class, 'index'])->whereNumber('movieId');
 
-    Route::get('/products_by_category/{id}',[\App\Http\Controllers\Api\V1\ProductsApiController::class,'products_by_category']);
-    Route::get('/products_by_brand/{id}',[\App\Http\Controllers\Api\V1\ProductsApiController::class,'products_by_brand']);
-    Route::get('/products_details/{id}',[\App\Http\Controllers\Api\V1\ProductsApiController::class,'products_details']);
-    Route::post('/search_product',[\App\Http\Controllers\Api\V1\ProductsApiController::class,'search_product']);
 
-    Route::get('/call_back',[\App\Http\Controllers\Api\V1\PaymentController::class,'call_back']);
+    // Authenticated routes
+    Route::middleware('auth:sanctum')->group(function () {
 
-    // test api Resource
-    Route::apiResource('tests', \App\Http\Controllers\Api\V1\TestController::class);
+
+        Route::post('/logout', [AuthApiController::class, 'logout']);
+        Route::get('/me', [AuthApiController::class, 'me']);
+
+
+        Route::post('/movies/{movieId}/ratings', [RatingController::class, 'store'])->whereNumber('movieId');
+        Route::delete('/movies/{movieId}/ratings', [RatingController::class, 'destroy'])->whereNumber('movieId');
+
+
+        Route::post('/movies/{movieId}/comments', [CommentController::class, 'store'])->whereNumber('movieId');
+        Route::delete('/comments/{commentId}', [CommentController::class, 'destroy'])->whereNumber('commentId');
+
+
+        Route::get('/me/watch-history', [WatchHistoryController::class, 'index']);
+        Route::post('/movies/{movieId}/progress', [WatchHistoryController::class, 'update'])->whereNumber('movieId');
+        Route::delete('/me/watch-history/{movieId}', [WatchHistoryController::class, 'destroy'])->whereNumber('movieId');
+
+
+        Route::get('/me/watchlist', [WatchlistController::class, 'index']);
+        Route::post('/me/watchlist/{movieId}', [WatchlistController::class, 'store'])->whereNumber('movieId');
+        Route::delete('/me/watchlist/{movieId}', [WatchlistController::class, 'destroy'])->whereNumber('movieId');
+
+
+        Route::get('/movies/{movieId}/watch', [PlaybackController::class, 'show'])->whereNumber('movieId');
+
+
+        Route::post('/movies/{movieId}/reports', [ReportController::class, 'storeMovieReport'])->whereNumber('movieId');
+        Route::post('/comments/{commentId}/reports', [ReportController::class, 'storeCommentReport'])->whereNumber('commentId');
+
+
+        Route::get('/sliders', [SliderController::class, 'index']);
+
+
+        Route::post('/profile', [ProfileController::class, 'update']);
+
+
+        Route::prefix('admin')->middleware('admin')->group(function () {
+                Route::apiResource('movies', AdminMovieController::class)->except(['update']);
+                Route::post('/movies/{movie}', [AdminMovieController::class, 'update'])->whereNumber('movie');
+            });
+    });
 });
 
-
-Route::prefix('/v1')->middleware('auth:sanctum')->group(function (){
-    Route::post('profile',[\App\Http\Controllers\Api\V1\UserApiController::class,'profile'])->name('profile');
-
-    Route::post('payment',[\App\Http\Controllers\Api\V1\PaymentController::class,'payment'])->name('payment');
-
-    Route::post('save_product_comment',[\App\Http\Controllers\Api\V1\ProductsApiController::class,'save_product_comment']);
-    Route::post('received_orders',[\App\Http\Controllers\Api\V1\UserApiController::class,'received_orders'])->name('received_orders');
-});
+// 10|L6g22mJEbh6KXgj6I8V8YEPwY4muC85pVRrGUFVc9187cb5f

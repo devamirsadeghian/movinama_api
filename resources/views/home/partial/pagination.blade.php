@@ -22,19 +22,18 @@
         {{-- شماره صفحات --}}
         @foreach($products->linkCollection() as $link)
 
-            @continue($link['label'] == '&laquo; Previous')
-            @continue($link['label'] == 'Next &raquo;')
+            @continue(!is_numeric($link['label']))
 
             @if($link['active'])
                 <span class="page-number active">
-                    {{ $link['label'] }}
-                </span>
+            {{ $link['label'] }}
+        </span>
             @else
-                <a href="{{ $link['url'] }}"
-                   class="page-number">
+                <a href="{{ $link['url'] }}" class="page-number">
                     {{ $link['label'] }}
                 </a>
             @endif
+
         @endforeach
 
         {{-- بعدی --}}

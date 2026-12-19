@@ -5,7 +5,7 @@
             toast: true,
             width: '450px',
             padding: '1.2rem',
-            position: 'top-end',
+            position: 'bottom-end',
             iconColor: '#ec65e7',
             showConfirmButton: false,
             timer: 5000,
@@ -57,7 +57,6 @@
 
     });
 </script>
-
 
 
 <style>

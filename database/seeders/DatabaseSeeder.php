@@ -2,21 +2,18 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use App\Models\UserAdmin;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-
+    /**
+     * Run the database seeds.
+     */
     public function run(): void
     {
-        $this->call(UserAdminSeeder::class);
-        $this->call(CategorySeeder::class);
+        $this->call([
+            RoleSeeder::class,
+        ]);
     }
 }
-
-// php artisan migrate:fresh --seed

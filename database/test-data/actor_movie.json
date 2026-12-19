@@ -1,0 +1,28 @@
+INSERT INTO actor_movie
+(movie_id, actor_id, created_at, updated_at)
+VALUES
+-- Interstellar
+(1, 1, NOW(), NOW()),
+(1, 2, NOW(), NOW()),
+
+-- The Shawshank Redemption
+(2, 3, NOW(), NOW()),
+(2, 4, NOW(), NOW()),
+
+-- Inception
+(3, 5, NOW(), NOW()),
+(3, 6, NOW(), NOW()),
+
+-- The Dark Knight
+(4, 7, NOW(), NOW()),
+(4, 8, NOW(), NOW()),
+
+-- Parasite
+(5, 9, NOW(), NOW()),
+(5, 10, NOW(), NOW()),
+
+-- Forrest Gump
+(10, 11, NOW(), NOW()),
+
+-- Gladiator
+(11, 12, NOW(), NOW());

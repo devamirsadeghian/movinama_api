@@ -32,6 +32,7 @@
                 <del>
                     {{ number_format($product->price) }} تومان
                 </del>
+                <br class="my-2">
                 <span class="discount-badge bg-danger rounded-circle p-1 text-white">
                     {{ $product->discount_percent }}%
                 </span>

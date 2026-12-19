@@ -2,95 +2,108 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Enums\UsersStatus;
+use App\Http\Resources\UserResource;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
-
 class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable;
-    use HasRoles;
-    use SoftDeletes;
-
+    use HasApiTokens, HasFactory, Notifiable, HasRoles, SoftDeletes;
 
     protected $fillable = [
         'name',
-        'user_name',
-        'email',
-        'phone',
+        'username',
         'mobile',
-        'password',
+        'email',
         'photo',
-        'is_admin',
+        'password',
         'status',
+        'last_login_at',
+        'email_verified_at',
     ];
-
 
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'last_login_at' => 'datetime',
         'password' => 'hashed',
     ];
 
-
-    public function addresses(): HasMany
-    {
-        return $this->hasMany(Address::class,'user_id');
-    }
+    // Relationships
 
     public function comments(): HasMany
     {
-        return $this->hasMany(comment::class,'user_id');
+        return $this->hasMany(Comment::class);
     }
 
-
-    public function basket(): HasOne
+    public function ratings(): HasMany
     {
-        return $this->hasOne(Basket::class)->where('is_ordered',false);
+        return $this->hasMany(Rating::class);
     }
 
+    public function watchlist(): BelongsToMany
+    {
+        return $this->belongsToMany(Movie::class, 'watchlists')
+            ->withTimestamps();
+    }
 
+    public function watchHistories(): HasMany
+    {
+        return $this->hasMany(WatchHistory::class);
+    }
+
+    public function reports(): HasMany
+    {
+        return $this->hasMany(Report::class);
+    }
+
+    // User management
 
     public static function changeUserStatus($id)
     {
-        $user = User::query()->find($id);
-        if ($user->status == UsersStatus::active->value) {
-            $user->update([
-                'status' => UsersStatus::Inactive->value
-            ]);
-        } else {
-            $user->update([
-                'status' => UsersStatus::active->value
-            ]);
-        }
+        $user = self::query()->findOrFail($id);
+
+        $newStatus = $user->status === UsersStatus::active->value
+            ? UsersStatus::inactive->value
+            : UsersStatus::active->value;
+
+        $user->update([
+            'status' => $newStatus,
+        ]);
+
+        return $user;
     }
 
-
-    public static function saveImage($request)
+    public static function saveImage($file)
     {
-        if($request){
-            $filename = uniqid() . '.' . $request->extension();
-            $request->move(public_path('admin/user/'), $filename);
-            return $filename;
+        if (!$file) {
+            return null;
         }
-        return null;
-    }
 
+        $directory = public_path('admin/user/');
+
+        if (!File::exists($directory)) {
+            File::makeDirectory($directory, 0755, true);
+        }
+
+        $filename = uniqid() . '.' . $file->extension();
+
+        $file->move($directory, $filename);
+
+        return $filename;
+    }
 
     public static function getAllUsers()
     {
@@ -99,111 +112,111 @@ class User extends Authenticatable
 
     public static function getUser($id)
     {
-        return self::query()->findOrFail($id);
+        return self::query()->find($id);
     }
 
+    public static function getAllUsersResource()
+    {
+        return UserResource::collection(
+            self::query()->get()
+        );
+    }
 
     public static function createUserByAdmin($request)
     {
-        if ($request->hasFile('photo')){
-            $image = self::saveImage($request->file('photo'));
-        }else{
-            $image = null;
-        }
-        return  self::query()->create([
+        $image = $request->hasFile('photo')
+            ? self::saveImage($request->file('photo'))
+            : null;
+
+        return self::query()->create([
             'name' => $request->name,
-            'user_name' => $request->user_name,
+            'username' => $request->username,
             'mobile' => $request->mobile,
-            'password' => Hash::make($request->password),
+            'password' => $request->password,
             'photo' => $image,
         ]);
     }
-
 
     public static function updateUserByAdmin($request, $user)
     {
-        $picture = public_path('admin/user/' . $user->photo);
-        if ($request->hasfile('photo')) {
-            File::exists($picture);
-            File::delete($picture);
+        if ($request->hasFile('photo')) {
+            $oldPicture = public_path('admin/user/' . $user->photo);
+
+            if ($user->photo && File::exists($oldPicture)) {
+                File::delete($oldPicture);
+            }
+
             $image = self::saveImage($request->file('photo'));
-        }else{
+        } else {
             $image = $user->photo;
         }
 
-        $user->update([
+        $data = [
             'name' => $request->name,
-            'user_name' => $request->user_name,
+            'username' => $request->username,
             'mobile' => $request->mobile,
-            'phone' => $request->phone ?? null,
-            'password' => $request->password ? Hash::make($request->password) : $user->password ,
             'photo' => $image,
-        ]);
-    }
+        ];
 
+        if ($request->filled('password')) {
+            $data['password'] = $request->password;
+        }
+
+        $user->update($data);
+
+        return $user;
+    }
 
     public static function createUser($request)
     {
-        return  self::query()->create([
-            'name' => $request->name,
-            'user_name' => $request->user_name,
-            'mobile' => $request->mobile,
-            'password' => Hash::make($request->password),
+        return self::query()->create([
+            'username' => $request->username,
+            'password' => $request->password,
         ]);
     }
 
-
-
-    public static function updateUser($request,$user)
+    public static function updateUser($request, $user)
     {
-        $picture = public_path('admin/user/' . $user->photo);
-        if ($request->hasfile('photo')) {
-            File::exists($picture);
-            File::delete($picture);
-            $image = self::saveImage($request->file('photo'));
-        }else{
-            $image = $user->photo;
+        $data = [
+            'username' => $request->username,
+        ];
+
+        if ($request->filled('password')) {
+            $data['password'] = $request->password;
         }
 
-        $user->update([
-            'name' => $request->name,
-            'user_name' => $request->user_name,
-            'mobile' => $request->mobile,
-            'phone' => $request->phone ?? null,
-            'password' => $request->password ? Hash::make($request->password) : $user->password ,
-            'photo' => $image,
-        ]);
-    }
+        $user->update($data);
 
+        return $user;
+    }
 
     public static function updateUserInfo($request, $user)
     {
-        $picture = public_path('admin/user/' . $user->photo);
-        if ($request->hasfile('photo')) {
-            File::exists($picture);
-            File::delete($picture);
-            $image = self::saveImage($request->photo);
-        }else{
+        if ($request->hasFile('photo')) {
+            $oldPicture = public_path('admin/user/' . $user->photo);
+
+            if ($user->photo && File::exists($oldPicture)) {
+                File::delete($oldPicture);
+            }
+
+            $image = self::saveImage($request->file('photo'));
+        } else {
             $image = $user->photo;
         }
 
         $user->update([
             'name' => $request->name,
-            'user_name' => $request->user_name,
-            'phone' => $request->phone,
+            'username' => $request->username,
             'photo' => $image,
         ]);
 
-        $user->address()-> create([
-            'address' => $request->address,
-            'postal_code' => $request->postal_code,
-            'lat' => $request->lat,
-            'lang' => $request->lang,
-        ]);
+        return $user;
     }
 
-    public static function findWithMobile($mobile)
+    public static function deleteUser($user)
     {
-        return self::query()->where('mobile',$mobile)->first();
+        $user->delete();
+
+        return $user;
     }
 }

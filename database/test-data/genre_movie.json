@@ -1,0 +1,41 @@
+INSERT INTO `genre_movie`
+(`movie_id`, `genre_id`, `created_at`, `updated_at`)
+VALUES
+(1, 1, NOW(), NOW()),
+(1, 6, NOW(), NOW()),
+
+(2, 2, NOW(), NOW()),
+(2, 4, NOW(), NOW()),
+
+(3, 1, NOW(), NOW()),
+(3, 3, NOW(), NOW()),
+(3, 6, NOW(), NOW()),
+
+(4, 2, NOW(), NOW()),
+(4, 3, NOW(), NOW()),
+(4, 4, NOW(), NOW()),
+
+(5, 2, NOW(), NOW()),
+(5, 4, NOW(), NOW()),
+(5, 5, NOW(), NOW()),
+
+(6, 2, NOW(), NOW()),
+
+(7, 1, NOW(), NOW()),
+(7, 3, NOW(), NOW()),
+
+(8, 2, NOW(), NOW()),
+(8, 4, NOW(), NOW()),
+(8, 5, NOW(), NOW()),
+
+(9, 2, NOW(), NOW()),
+(9, 5, NOW(), NOW()),
+
+(10, 2, NOW(), NOW()),
+(10, 6, NOW(), NOW()),
+
+(11, 2, NOW(), NOW()),
+(11, 3, NOW(), NOW()),
+(11, 6, NOW(), NOW()),
+
+(12, 2, NOW(), NOW());

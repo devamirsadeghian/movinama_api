@@ -3,7 +3,7 @@
 namespace App\Traits;
 
 trait ApiResponse {
-    public static function success(string $message = null, mixed $data = null , int $status = 200) {
+    public static function success(?string $message = null, mixed $data = null , int $status = 200) {
         return response()->json([
             'success' => true,
             'message' => $message,
@@ -11,7 +11,7 @@ trait ApiResponse {
         ], $status);
     }
 
-    public static function error(string $message = null, $status = 400) {
+    public static function error(?string $message = null, int $status = 400) {
         return response()->json([
             'success' => false,
             'message' => $message,

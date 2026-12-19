@@ -5,5 +5,5 @@ namespace App\Enums;
 enum UsersStatus: string
 {
     case active = 'active';
-    case Inactive = 'inactive';
+    case inactive = 'inactive';
 }

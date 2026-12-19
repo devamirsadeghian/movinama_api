@@ -8,33 +8,35 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Http\Request;
 
 class Comment extends Model
 {
-    use HasFactory;
-    use SoftDeletes;
+    use HasFactory, SoftDeletes;
 
-    protected $fillable =[
+    protected $fillable = [
         'body',
-        'rate',
         'status',
         'user_id',
-        'product_id',
-        'parent_id'
+        'movie_id',
+        'parent_id',
     ];
 
+    protected $casts = [
+        'status' => CommentStatus::class,
+    ];
+
+    // Relationships
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsTo(User::class);
     }
 
-
-    public function product(): BelongsTo
+    public function movie(): BelongsTo
     {
-        return $this->belongsTo(Product::class, 'product_id');
+        return $this->belongsTo(Movie::class);
     }
-
 
     public function replies(): HasMany
     {
@@ -46,59 +48,81 @@ class Comment extends Model
         return $this->belongsTo(Comment::class, 'parent_id');
     }
 
-
-
-
-    public static function getAllUserCommentDraft()
+    public function reports(): HasMany
     {
-        return self::query()
-            ->where('parent_id',null)
-            ->where('status',CommentStatus::draft->value)->count();
+        return $this->hasMany(Report::class);
     }
 
+    // تعداد نظرات کاربران در انتظار تأیید
+
+    public static function getAllUserCommentDraft(): int
+    {
+        return self::query()
+            ->whereNull('parent_id')
+            ->where('status', CommentStatus::draft->value)
+            ->count();
+    }
+
+    // دریافت نظرات اصلی کاربران
 
     public static function getAllUserComment()
     {
         return self::query()
-            ->where('parent_id',null)
-            ->orderByRaw("status = ? DESC", [CommentStatus::draft->value])->paginate(15);
+            ->whereNull('parent_id')
+            ->orderByRaw('status = ? DESC', [
+                CommentStatus::draft->value,
+            ])
+            ->paginate(15);
     }
+
+    // دریافت پاسخ‌های مدیر
 
     public static function getAllAdminComment()
     {
         return self::query()
-            ->whereNot('parent_id',null)
-            ->orderByRaw("status = ? DESC", [CommentStatus::draft->value])->paginate(15);
+            ->whereNotNull('parent_id')
+            ->orderByRaw('status = ? DESC', [
+                CommentStatus::draft->value,
+            ])
+            ->paginate(15);
     }
 
-    public static function getComment($id)
+    // دریافت یک نظر
+
+    public static function getComment(int $id): self
     {
         return self::query()->findOrFail($id);
     }
 
+    // ثبت نظر کاربر
 
-    public static function createUserComment($request, $user, $product)
-    {
+    public static function createUserComment(Request $request, User $user, Movie $movie): self {
         return self::create([
             'body' => $request->input('body'),
-            'rate' => $request->input('rate'),
+            'status' => CommentStatus::draft,
             'user_id' => $user->id,
-            'product_id' => $product->id,
+            'movie_id' => $movie->id,
             'parent_id' => null,
         ]);
     }
 
-    public static function createAdminComment($request, $admin, $comment)
-    {
+    // ثبت پاسخ مدیر
+
+    public static function createAdminComment(
+        Request $request,
+        User $admin,
+        Comment $comment
+    ): self {
         return self::create([
-            'body'       => $request->body,
-            'status'     => CommentStatus::accept,
-            'rate'       => null,
-            'user_id'    => $admin,
-            'product_id' => $comment->product_id,
-            'parent_id'  => $comment->id,
+            'body' => $request->input('body'),
+            'status' => CommentStatus::accept,
+            'user_id' => $admin->id,
+            'movie_id' => $comment->movie_id,
+            'parent_id' => $comment->id,
         ]);
     }
-
-
+    // درکنترلر بنویس
+    //    if (! $request->user()->hasRole('admin')) {
+    //    abort(403);
+    //    }
 }
